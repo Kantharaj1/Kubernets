@@ -1,0 +1,325 @@
+
+
+Kubernets
+
+Creating a pod :
+
+pod.yaml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: testpod
+spec:
+  containers:
+    - name: c001
+image: ubuntu
+command:
+- sleep
+- "3600"
+
+Second pod with annotation 
+
+pod1.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: test1pod
+  annotations:
+    description: "our second pod"
+spec:
+  containers:
+    - name: c002
+image: ubuntu
+command:
+- sleep
+- "3500"
+
+Creating multiple containers
+
+Pod2.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: multi-container-pod
+spec:
+  containers:
+    - name: ubuntu-container
+image: ubuntu
+command:
+- sleep
+- "3600"
+    - name: nginx-container
+image: nginx
+
+
+Applying labels:
+
+apiVersion: v1
+kind: Pod 
+metadata:
+name: labelpod1
+  labels:
+    server: app
+    server1: edge
+spec:
+  containers:
+    - name: c003
+image: ubuntu
+command: ["sleep", "3600"]
+
+Node selector:
+
+pod4.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: nodeselector
+spec:
+  containers:
+    - name: c004
+image: ubuntu
+  nodeSelector:
+    node: myfirstnode
+	
+	
+ReplicationController :
+
+rc.yml
+
+kind: ReplicationController
+apiVersion: v1
+
+metadata:
+  name: myrc-controller
+spec:
+  replicas: 2
+
+  selector:
+    myname: raj
+
+  template:
+    metadata:
+labels:
+myname: raj
+    spec:
+containers:
+- name: c005
+image: ubuntu
+command: ["sleep", "3500"]
+
+
+
+
+Replicaset:
+
+rs.yml
+
+apiVersion: apps/v1
+
+kind: ReplicaSet
+
+metadata:
+   name: myrs-replicaset
+spec:
+  replicas: 3
+
+  selector:
+    matchExpressions:
+- key: env
+operator: In
+values:
+- sai
+- raj
+- kan
+
+  template:
+    metadata:
+labels:
+env: kan
+
+spec:
+containers:
+- name: c006
+image: ubuntu
+command: ["sleep", "3600"]
+
+
+Deployment:
+
+deployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: my-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+myobj: prod
+
+  template:
+    metadata:
+labels:
+myobj: prod
+
+spec:
+containers:
+- name: c008
+image: ubuntu
+command: ['sleep', '2500']
+
+
+cluster ip/ vip
+
+clusterdeployment.yml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: clusterdeployment
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+name: mycluster
+
+  template:
+    metadata:
+labels:
+name: mycluster
+    spec:
+containers:
+- name: c012
+image: httpd
+ports:
+- containerPort: 80
+
+
+Cluster service
+
+clusterservice.yml
+
+apiVersion: v1
+kind: Service
+metadata:
+name: myclusterservice
+
+spec:
+  ports:
+    - port: 80
+targetPort: 80
+
+  selector:
+    name: mycluster
+  type: ClusterIP
+  
+  
+  NodePort:
+  
+  nodeportdeployment:
+  
+  apiVersion: apps/v1
+kind: Deployment
+metadata:
+name: nodeportdeployment
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+name: mynodeport
+
+  template:
+    metadata:
+labels:
+name: mynodeport
+
+spec:
+containers:
+- name: c013
+image: httpd
+ports:
+- containerPort: 80
+
+
+Node Port Service:
+
+nodeportservice.yml
+
+
+apiVersion: v1
+
+kind: Service
+
+metadata:
+
+  name: mynodeservice
+
+
+
+spec:
+  ports:
+    - port: 80
+targetPort: 80
+
+  selector:
+    name: mynodeport
+    type: NodePort
+	
+	
+Interpod1.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: pod1
+spec:
+  containers:
+    - name: c011
+image: nginx
+ports:
+- containerPort: 80	
+
+
+Intrapod:
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: networkpod
+spec:
+  containers:
+    - name: c009
+image: ubuntu
+command: ["/bin/bash", "-c", "while true; do echo all good; sleep 5; done"]
+
+- name: c010
+image: httpd
+ports:
+-  containerPort: 80
+
+
+
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+	
+	
+	
