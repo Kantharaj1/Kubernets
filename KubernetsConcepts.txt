@@ -305,13 +305,444 @@ ports:
 -  containerPort: 80
 
 
+Liveness:
+liveness.yml
+apiVersion: v1
+kind: Pod
+metadata:
+name: myliveness
+
+spec:
+  containers:
+    - name: c016
+image: ubuntu
+command:
+- /bin/bash
+- -c
+- "touch /tmp/healthy; sleep 1000"
+livenessProbe:
+exec:
+command:
+- cat
+- /tmp/healthy
+initialDelaySeconds: 10
+periodSeconds: 10
 
 
+Readiness:
+ readiness.yml
 
+apiVersion: v1
+kind: Pod
+metadata:
+name: readinesspod
 
+spec:
+  containers:
+    - name: c017
+image: httpd
+command: ["sleep", "3700"]
+ports:
+- containerPort: 80
 
+readinessProbe:
+initialDelaySeconds: 10
+httpGet:
+path: /
+port: 80
 
+EmptyDirvolume
+emptydirvolume.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: emptydirvolume
+
+spec:
+  containers:
+    - name: c013
+image: ubuntu
+command: ["sleep", "3600"]
+volumeMounts:
+- name: edirvolume
+mountPath: '/tmp/vol1'
+
+- name: c014
+image: ubuntu
+command: ["sleep", "3600"]
+volumeMounts:
+- name: edirvolume
+mountPath: '/tmp/vol2'
+
+  volumes:
+    - name: edirvolume
+emptyDir: {}
 	
+hostpathvolume:
+
+hostpathvolume.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: hostvolume
+
+spec:
+  containers:
+    - name: c015
+image: ubuntu
+command: ["sleep", "3600"]
+volumeMounts:
+- mountPath: "/tmp/hostv"
+name: myhostvolume
+
+  volumes:
+    - name: myhostvolume
+hostPath:
+path: "/tmp/hosth"
+
+
+Namespace:
+
+vi namespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+name: prod
+
+Namespacepod.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: testingnamespace
+
+
+spec:
+  containers:
+    - name: c018
+image: ubuntu
+
+----------------------------------------------------------
+
+username.txt
+kantharaj.m
+
+password.txt
+abcb1234
+------------------------------------------------------------------------
+
+secrect as a env or variable 
+secret.yml
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: testsecretenv
+spec:
+  containers:
+    - name: c020
+image: ubuntu
+command: ["sleep", "3600"]
+
+env:
+- name: MYUSERNAME
+valueFrom:
+secretKeyRef:
+name: mysecret
+key: username.txt
+
+------------------
+
+secret in yaml
+
+secretyaml.yml
+apiVersion: v1
+kind: Secret
+
+metadata:
+  name: myyamlsecret
+
+type: opaque
+
+data:
+  myname: a2FudGhhcmFqLm0K
+--------------------------------
+
+secretyamlpod
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: podtesting
+spec:
+  containers:
+    - name: c021
+image: ubuntu
+command: ["sleep", "3600"]
+
+env:
+- name: MYUSERNAME
+valueFrom:
+secretKeyRef:
+name: myyamlsecret
+key: myname
+-------------------------------------
+secret as volume
+
+secrectvolume.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: testscret
+
+spec:
+  containers:
+    - name: c019
+image: ubuntu
+command: ["sleep", "3600"]
+volumeMounts:
+- name: mysec
+mountPath: "/tmp/secret"
+
+  volumes:
+- name: mysec
+secret:
+secretName: mysecret
+
+----------------------------------
+config
+
+congif.yml
+
+apiVersion: v1
+kind: Pod
+
+metadata:
+  name: testconfigenv
+spec:
+  containers:
+    - name: c023
+image: ubuntu
+command: ["sleep", "3600"]
+
+
+env:
+- name: MYUSERNAME
+valueFrom:
+configMapKeyRef:
+name: mymap
+key: configmapsample
+
+-------------------------------------
+configmap
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: testconfigmap
+spec:
+  containers:
+    - name: c022
+image: ubuntu
+command: ["sleep", "3600"]
+volumeMounts:
+- name: configtest
+mountPath: "/tmp/config"
+  volumes:
+    - name: configtest
+configMap:
+name: mymap
+items:
+-  key: configmapsample
+path: sample
+
+--------------------------------------------------
+
+Resourcequota.yml
+
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+name: myresourcequota
+spec:
+  hard:
+    limits.cpu: "800m"
+    limits.memory: "800Mi"
+    requests.cpu: "200m"
+    requests.memory: "200Mi"
+
+
+--------------------------------
+ResouceNamespace.yml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+name: myresourcenamespace
+
+-------------------
+
+Limitrange
+
+apiVersion: v1
+kind: LimitRange
+metadata:
+name: myrange
+spec:
+  limits:
+    - default:
+cpu: 0.5
+defaultRequest:
+cpu: 0.5
+type: Container
+-----------------
+Limitrange.yml
+
+apiVersion: v1
+kind: LimitRange
+metadata:
+name: myrange1
+spec:
+  limits:
+    - max:
+memory: 1Gi
+min:
+memory: 220Mi
+type: Container
+
+-------------------
+Job:
+
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+name: myjob
+spec:
+  parallelism: 5
+  template:
+    metadata:
+name: myjobtesting
+    spec:
+containers:
+- name: c026
+image: ubuntu
+command:
+- /bin/bash
+- -c
+- "touch /tmp/kk; sleep 20"
+
+restartPolicy: Never
+
+------------------------------------
+
+cronjob:
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+name: mycronjob
+spec:
+  schedule: "* * * * *"
+  jobTemplate:
+    spec:
+template:
+spec:
+containers:
+- name: c027
+image: ubuntu
+command:
+- /bin/bash
+- -c
+- "touch /tmp/jj; sleep 20"
+restartPolicy: Never
+
+-------------------------------
+
+Interpod.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: pod1
+spec:
+  containers:
+    - name: c011
+image: nginx
+ports:
+- containerPort: 80
+
+--------------------------
+apiVersion: v1
+kind: Pod
+metadata:
+name: pod2
+spec:
+  containers:
+    - name: c012
+image: httpd
+ports:
+- containerPort: 80
+
+-------------------------------
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: networkpod
+spec:
+  containers:
+    - name: c009
+image: ubuntu
+command: ["/bin/bash", "-c", "while true; do echo all good; sleep 5; done"]
+
+- name: c010
+image: httpd
+ports:
+-  containerPort: 80
+
+
+----------------------------------
+
+init container
+
+apiVersion: v1
+kind: Pod
+metadata:
+name: initcontainer
+spec:
+  initContainers:
+    - name: c027
+image: ubuntu
+command:
+- /bin/bash
+- -c
+- "echo `hey kantharaj` > /tmp/gg/file: sleep 20"
+volumeMounts:
+- name: myv
+mountPath: "/tmp/gg"
+
+  containers:
+    - name: c029
+image: ubuntu
+command:
+- /bin/bash
+- -c
+- "while true; do cat /tmp/kk/file; sleep 20; done"
+volumeMounts:
+- name: myv
+mountPath: "/tmp/kk"
+
+  volumes:
+    - name: myv
+emptyDir: {}
+
+------------------------------------
 
 
 
@@ -320,6 +751,8 @@ ports:
 
 
 
-	
+
+
+
 	
 	
